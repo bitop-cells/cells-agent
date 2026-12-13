@@ -9,7 +9,9 @@ PartOf=bitop-cells-agent.service
 [Service]
 TemporaryFileSystem=/run:ro
 User=cells-worker
-ExecStart=/usr/local/libexec/bitop-cells/cells-link
+# A PID namespace init ignores default TERM. Install a handler before starting the link.
+ExecStart=/bin/sh -ec 'trap "exit 0" TERM; /usr/local/libexec/bitop-cells/cells-link & wait $$!'
+TimeoutStopSec=8s
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=tmpfs

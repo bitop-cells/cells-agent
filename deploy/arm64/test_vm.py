@@ -23,3 +23,24 @@ for line in [
 assert "TemporaryFileSystem=/run:ro" in args
 assert "/usr/bin/head -c 8388608 >serial.out" in args[-1]
 assert "stat -c %d:%i ." in args[-1]
+
+# Exercise the launch shell without KVM. The stub produces more bytes than
+# the per-boot budget, and a changed directory must be rejected before I/O.
+import subprocess
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp:
+    work = Path(tmp)
+    identity = subprocess.check_output(
+        ["/usr/bin/stat", "-c", "%d:%i", "."], cwd=work, text=True
+    ).strip() if Path("/proc/self").exists() else None
+    if identity:
+        (work / "firecracker").write_text("#!/bin/sh\nhead -c 9437184 /dev/zero\n")
+        (work / "firecracker").chmod(0o700)
+        script = args[-1].replace("/opt/bitop-cells/arm64/firecracker", "./firecracker")
+        sh = ["/bin/sh", "-ec", script, "vm"]
+        assert subprocess.run(sh + ["0:0"], cwd=work).returncode != 0
+        assert not (work / "serial.out").exists()
+        subprocess.run(sh + [identity], cwd=work, check=True, timeout=5)
+        assert (work / "serial.out").stat().st_size == 8388608
