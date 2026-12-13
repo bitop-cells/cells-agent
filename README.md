@@ -54,3 +54,5 @@ cleanup check `journalctl -u bitop-cells-agent`, the systemd unit and the
 corresponding directory under `~/.local/share/bitop-cells/managed-v1`. Never
 remove records to override a failed teardown. No arbitrary orphan discovery
 or production authorization is implemented.
+
+The full check uses Python with cryptography 50.0.1 for disposable ARM release signatures.

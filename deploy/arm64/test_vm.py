@@ -53,7 +53,7 @@ assert [l for l in (units / "spark.conf").read_text().splitlines()
         if l and not l.startswith("#")] == ["[Slice]", "CPUQuota=800%", "MemoryMax=24G"]
 agent = (units / "bitop-cells-agent.service").read_text().splitlines()
 for dependency in ("After=", "Requires="):
-    assert any(line.startswith(dependency) and "bitopcells.slice" in line.split()
+    assert any(line.startswith(dependency) and "bitopcells.slice" in line.split("=", 1)[1].split()
                for line in agent)
 assert "MemoryMax=768M" in args
 assert "OOMScoreAdjust=500" in args

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-runtime
-          ref: d706ddce05cb497f06ae0907e737b6937ac576b3
+          ref: 7edccdf509a0ffb41fbc394f18c1867c57ae4cac
           token: ${{ secrets.CELLS_READ_TOKEN }}
           path: cells-runtime
           persist-credentials: false
@@ -37,5 +37,10 @@ jobs:
         run: |
           rustup toolchain install 1.98.1 --profile minimal --component rustfmt,clippy
           echo "RUSTUP_TOOLCHAIN=1.98.1" >> "$GITHUB_ENV"
+      - name: Install release verification dependency
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install cryptography==50.0.1
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: ./check
         working-directory: cells-agent

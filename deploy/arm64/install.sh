@@ -19,7 +19,7 @@ assets=/opt/bitop-cells/arm64
 tools=/usr/local/libexec/bitop-cells
 units=/etc/systemd/system
 mount=$(systemd-escape --path --suffix=mount "$store")
-for path in "$assets" "$tools" "$image" "$units/$mount" "$units"/bitop-cells* "$units/bitopcells.slice"; do
+for path in "$assets" "$tools" "$image" "$units/$mount" "$units"/bitop-cells* "$units/bitopcells.slice" "$units/bitopcells.slice.d"; do
     [[ ! -e $path && ! -L $path ]]
 done
 [[ "$(realpath "$store")" == "$store" && -z "$(ls -A "$store")" ]]

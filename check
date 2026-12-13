@@ -11,3 +11,4 @@ cargo test --locked --quiet
 cargo clippy --locked --all-targets -- -D warnings
 for script in deploy/*.sh deploy/arm64/*.sh; do bash -n "$script"; done
 python3 -B deploy/arm64/test_vm.py
+python3 -B deploy/arm64/test_release.py

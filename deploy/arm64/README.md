@@ -31,7 +31,7 @@ disable the connector before removing the site and pin. Stop the
 agent and socket before unmounting. Keep the store and receipts until
 the operator has approved removal.
 
-For an ARM worker release, run `python3 -B release.py STAGE MANIFEST --agent AGENT_SHA --runtime RUNTIME_SHA --core CORE_SHA --verify-with PUBLIC_KEYS` with independently pinned keys and full Git revisions. STAGE contains the three ARM binaries, installed unit sources, launcher, installer and `boot.sha256`. Check the latter with `sha256sum -c` in the installed boot directory. Never substitute an x86 worker bundle. The controller has a separate release manifest.
+For an ARM worker release, run `python3 -B release.py STAGE MANIFEST --agent AGENT_SHA --runtime RUNTIME_SHA --core CORE_SHA --verify-with PUBLIC_KEYS` with independently pinned keys and full Git revisions. STAGE contains the three ARM binaries, installed unit sources, launcher, installer, `boot.sha256` and (from RC9) `spark.conf`. Check the latter with `sha256sum -c` in the installed boot directory. Never substitute an x86 worker bundle. The controller has a separate release manifest.
 
 The supervisor reserves disk extents before publishing each Cell or
 snapshot. Admission retains at least 1 GiB for logs and metadata on top
@@ -59,7 +59,7 @@ Keep the base slice, gateway allowlist and boot assets. Reload systemd and
 start the agent. Check the live limits, installed hashes, empty inventory
 and drain before reconnecting. Check the controller view before resuming.
 For rollback repeat the drain and empty checks, stop the same three units,
-remove only the Spark override and restore the prior signed binaries and
+remove only the Spark override and restore the prior signed binaries, launcher and
 service together. Confirm 2 vCPU, 6 GiB and zero swap before resuming.
 
 The larger profile reserves a 16 GiB host margin plus the full running
@@ -68,5 +68,5 @@ memory conservatively. VMM units have OOMScoreAdjust=500 to favor reclaiming
 Cells under pressure. Neither setting guarantees memory for other services.
 Install the signed launcher alongside the agent and service. Verify the
 effective drop-in path and read cpu.max, memory.max and memory.swap.max as
-cells-worker before resuming. Expect 8 CPU periods of quota, 25769803776
+cells-worker before resuming. Expect a quota ratio of 8 (typically `800000 100000`), 25769803776
 bytes and zero swap.
