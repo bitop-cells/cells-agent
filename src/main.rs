@@ -55,7 +55,7 @@ fn serve() -> io::Result<()> {
         .open(dir.join("agent.lock"))?;
     lock.try_lock()
         .map_err(|_| io::Error::other("agent already running"))?;
-    let socket = dir.join("agent.sock");
+    let socket = cells_agent::agent_socket(&dir);
     if socket.try_exists()? && socket.symlink_metadata()?.file_type().is_socket() {
         fs::remove_file(&socket)?
     }
@@ -93,7 +93,7 @@ fn serve() -> io::Result<()> {
 fn call() -> io::Result<()> {
     let body = receive(io::stdin())?;
     parse(&body)?;
-    let mut peer = UnixStream::connect(base()?.join("agent.sock"))?;
+    let mut peer = UnixStream::connect(cells_agent::agent_socket(&base()?))?;
     peer.set_read_timeout(Some(Duration::from_secs(90)))?;
     peer.write_all(&body)?;
     peer.shutdown(Shutdown::Write)?;

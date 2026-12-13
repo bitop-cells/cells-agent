@@ -7,6 +7,13 @@ cd "$(dirname "$0")"
 [[ $(stat -c %u:%a .) == 0:700 && $(id -Gn cells-worker) == cells-worker ]]
 [[ $(getent passwd cells-worker | cut -d: -f6-7) == /home/cells-worker:/usr/sbin/nologin ]]
 store=/home/cells-worker/.local/share/bitop-cells/managed-v1
+[[ $(systemctl --version | awk 'NR == 1 { print $2 }') -ge 259 ]]
+parent=$(dirname "$store")
+while [[ $parent != / ]]; do
+    [[ -d $parent && ! -L $parent && $(stat -c %u "$parent") == 0 ]]
+    (( (8#$(stat -c %a "$parent") & 022) == 0 ))
+    parent=$(dirname "$parent")
+done
 image=/var/lib/bitop-cells-store.ext4
 assets=/opt/bitop-cells/arm64
 tools=/usr/local/libexec/bitop-cells

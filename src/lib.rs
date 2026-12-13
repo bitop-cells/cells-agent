@@ -2,6 +2,17 @@
 pub const MAX_REQUEST: usize = 98_304;
 pub const MAX_ARGS: usize = 32;
 
+/// The dedicated ARM service exports only a private socket directory.
+pub fn agent_socket(store: &std::path::Path) -> std::path::PathBuf {
+    if cfg!(all(target_os = "linux", target_arch = "aarch64"))
+        && store == std::path::Path::new("/home/cells-worker/.local/share/bitop-cells/managed-v1")
+    {
+        "/run/bitop-cells-agent/agent.sock".into()
+    } else {
+        store.join("agent.sock")
+    }
+}
+
 /// Supervisor replies end at EOF. Buffer a bounded frame so parsing a
 /// base64 transfer does not issue a socket read for each JSON byte.
 pub fn read_reply(reader: impl std::io::Read) -> std::io::Result<serde_json::Value> {

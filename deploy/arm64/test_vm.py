@@ -19,3 +19,7 @@ for line in [
     except ValueError:
         continue
     raise AssertionError("invalid launcher input accepted")
+
+assert "TemporaryFileSystem=/run:ro" in args
+assert "/usr/bin/head -c 8388608 >serial.out" in args[-1]
+assert "stat -c %d:%i ." in args[-1]

@@ -1,4 +1,5 @@
 [Unit]
+AssertPathIsMountPoint=/home/cells-worker/.local/share/bitop-cells/managed-v1
 RequiresMountsFor=/home/cells-worker/.local/share/bitop-cells/managed-v1
 Description=Local ARM64 Cells supervisor
 Requires=bitop-cells-vm.socket
@@ -6,6 +7,9 @@ After=bitop-cells-vm.socket local-fs.target
 
 [Service]
 User=cells-worker
+RuntimeDirectory=bitop-cells-agent
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
 ExecStart=/usr/local/libexec/bitop-cells/cells-agent serve
 Restart=on-failure
 RestartSec=3

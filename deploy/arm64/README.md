@@ -32,3 +32,11 @@ agent and socket before unmounting. Keep the store and receipts until
 the operator has approved removal.
 
 For an ARM worker release, run `python3 -B release.py STAGE MANIFEST --agent AGENT_SHA --runtime RUNTIME_SHA --core CORE_SHA --verify-with PUBLIC_KEYS` with independently pinned keys and full Git revisions. STAGE contains the three ARM binaries, installed unit sources, launcher, installer and `boot.sha256`. Check the latter with `sha256sum -c` in the installed boot directory. Never substitute an x86 worker bundle. The controller has a separate release manifest.
+
+The supervisor reserves disk extents before publishing each Cell or
+snapshot. Admission retains at least 1 GiB for logs and metadata on top
+of the filesystem overhead. Each boot pipes the serial stream through
+an 8 MiB cap. Exhausting that cap can interrupt a guest and requires
+cleanup. The connector sees the dedicated agent socket directory and
+its own identity. Its private /run and the VM's private /run hide the
+launcher socket even when that socket is recreated.

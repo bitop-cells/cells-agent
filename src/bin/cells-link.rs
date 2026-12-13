@@ -51,7 +51,7 @@ fn session(dir: &Path, socket: &Path) -> io::Result<()> {
 fn main() -> io::Result<()> {
     let home = PathBuf::from(env::var_os("HOME").ok_or_else(|| io::Error::other("missing HOME"))?);
     let dir = home.join(".config/bitop-cells/link");
-    let socket = home.join(".local/share/bitop-cells/managed-v1/agent.sock");
+    let socket = cells_agent::agent_socket(&home.join(".local/share/bitop-cells/managed-v1"));
     let mut delay = 1;
     loop {
         let start = Instant::now();

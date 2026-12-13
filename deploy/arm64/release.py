@@ -33,7 +33,9 @@ def describe(stage, **commits):
             raise ValueError("expected ARM64 Linux ELF")
         if name == "boot.sha256":
             lines = data.decode("ascii").splitlines()
-            for line, asset in zip(lines, ("firecracker","vmlinux","initrd.gz","ubuntu.gz"), strict=True):
+            if len(lines) != 4:
+                raise ValueError("expected four boot checksums")
+            for line, asset in zip(lines, ("firecracker","vmlinux","initrd.gz","ubuntu.gz")):
                 if not re.fullmatch("[0-9a-f]{64}  " + re.escape(asset), line):
                     raise ValueError("invalid boot checksums")
         hashes[name] = hashlib.sha256(data).hexdigest()
