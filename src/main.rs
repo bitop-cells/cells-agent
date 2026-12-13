@@ -12,15 +12,15 @@ use std::{
 
 fn receive(reader: impl Read) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    reader.take(8193).read_to_end(&mut bytes)?;
-    if bytes.len() > 8192 {
+    reader.take(98305).read_to_end(&mut bytes)?;
+    if bytes.len() > 98304 {
         return Err(io::Error::other("input too large"));
     }
     Ok(bytes)
 }
 fn parse(data: &[u8]) -> io::Result<Vec<String>> {
     let args: Vec<String> = serde_json::from_slice(data)?;
-    if args.is_empty() || args.len() > 24 {
+    if args.is_empty() || args.len() > 32 {
         return Err(io::Error::other("invalid operation"));
     }
     Ok(args)
@@ -123,7 +123,7 @@ mod tests {
     use super::*;
     #[test]
     fn bounded_requests() {
-        assert!(receive(&[0; 8193][..]).is_err());
+        assert!(receive(&[0; 98305][..]).is_err());
         assert!(parse(b"[]").is_err());
         assert!(parse(br#"["list"]"#).is_ok());
         assert!(parse(br#"[1]"#).is_err());
