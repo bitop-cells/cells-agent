@@ -24,7 +24,9 @@ def describe(stage, **commits):
     if not all(re.fullmatch("[0-9a-f]{40}", rev) for rev in commits.values()):
         raise ValueError("expected exact source revisions")
     hashes = {}
-    for name in BINARIES + FILES:
+    # Existing RC8 bundles predate the optional slice drop-in.
+    profile = ("spark.conf",) if os.path.lexists(stage / "spark.conf") else ()
+    for name in BINARIES + FILES + profile:
         path = stage / name
         if not stat.S_ISREG(path.lstat().st_mode):
             raise ValueError("expected regular files")
@@ -73,6 +75,8 @@ def main():
     if a.verify_with:
         verify(a.verify_with, m, json.loads(a.release.read_bytes()))
         return
+    if "spark.conf" not in m["sha256"]:
+        raise ValueError("missing signed Spark profile")
     signatures = {}
     for name, (cls, _) in KEYS.items():
         path = a.sign_with / (name+".key")

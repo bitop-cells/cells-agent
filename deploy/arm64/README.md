@@ -40,3 +40,33 @@ an 8 MiB cap. Exhausting that cap can interrupt a guest and requires
 cleanup. The connector sees the dedicated agent socket directory and
 its own identity. Its private /run and the VM's private /run hide the
 launcher socket even when that socket is recreated.
+
+### Optional Spark allocation
+
+The agent requires the active VMM slice at startup. The runtime reads its
+cgroup v2 CPU, memory and swap limits on every inspection and admission.
+The installer retains the default limits. On the approved bitop-spark host
+only, the separately installed, signed `spark.conf` raises aggregate limits
+to 8 vCPU and 24 GiB. Individual VM ceilings, disk reservation and network
+restrictions stay unchanged. Unknown combinations block inspection and
+admission. Drain, delete and expiry still work.
+
+Before upgrading an enrolled worker, verify the complete bundle including
+the drop-in. Drain just this host and reconcile all assignments, disks and
+VM units. Stop the connector, agent and empty slice. Install the matching
+binaries, service and root-owned `/etc/systemd/system/bitopcells.slice.d/spark.conf`.
+Keep the base slice, gateway allowlist and boot assets. Reload systemd and
+start the agent. Check the live limits, installed hashes, empty inventory
+and drain before reconnecting. Check the controller view before resuming.
+For rollback repeat the drain and empty checks, stop the same three units,
+remove only the Spark override and restore the prior signed binaries and
+service together. Confirm 2 vCPU, 6 GiB and zero swap before resuming.
+
+The larger profile reserves a 16 GiB host margin plus the full running
+VM commitment against MemAvailable at each admission. This counts resident
+memory conservatively. VMM units have OOMScoreAdjust=500 to favor reclaiming
+Cells under pressure. Neither setting guarantees memory for other services.
+Install the signed launcher alongside the agent and service. Verify the
+effective drop-in path and read cpu.max, memory.max and memory.swap.max as
+cells-worker before resuming. Expect 8 CPU periods of quota, 25769803776
+bytes and zero swap.

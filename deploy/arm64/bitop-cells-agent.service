@@ -2,8 +2,8 @@
 AssertPathIsMountPoint=/home/cells-worker/.local/share/bitop-cells/managed-v1
 RequiresMountsFor=/home/cells-worker/.local/share/bitop-cells/managed-v1
 Description=Local ARM64 Cells supervisor
-Requires=bitop-cells-vm.socket
-After=bitop-cells-vm.socket local-fs.target
+Requires=bitop-cells-vm.socket bitopcells.slice
+After=bitop-cells-vm.socket bitopcells.slice local-fs.target
 
 [Service]
 User=cells-worker

@@ -44,3 +44,16 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not (work / "serial.out").exists()
         subprocess.run(sh + [identity], cwd=work, check=True, timeout=5)
         assert (work / "serial.out").stat().st_size == 8388608
+
+# The default worker retains RC8 limits. Only the aggregate slice can grow.
+units = Path(__file__).parent
+base = (units / "bitopcells.slice").read_text().splitlines()
+assert {"CPUQuota=200%", "MemoryMax=6G", "MemorySwapMax=0"} <= set(base)
+assert [l for l in (units / "spark.conf").read_text().splitlines()
+        if l and not l.startswith("#")] == ["[Slice]", "CPUQuota=800%", "MemoryMax=24G"]
+agent = (units / "bitop-cells-agent.service").read_text().splitlines()
+for dependency in ("After=", "Requires="):
+    assert any(line.startswith(dependency) and "bitopcells.slice" in line.split()
+               for line in agent)
+assert "MemoryMax=768M" in args
+assert "OOMScoreAdjust=500" in args

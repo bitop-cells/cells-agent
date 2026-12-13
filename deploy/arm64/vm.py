@@ -40,7 +40,7 @@ def command(line):
         "Slice=bitopcells.slice", "ReadOnlyPaths=/opt/bitop-cells/arm64",
         f"BindPaths={work}", f"ReadWritePaths={work}", f"WorkingDirectory={work}",
         f"RuntimeMaxSec={ttl}", f"MemoryMax={memory}M", f"CPUQuota={cpu * 100}%",
-        "TasksMax=32", "UMask=0077", f"LimitFSIZE={disk}", "TimeoutStopSec=5",
+        "OOMScoreAdjust=500", "TasksMax=32", "UMask=0077", f"LimitFSIZE={disk}", "TimeoutStopSec=5",
     ):
         args.extend(["-p", prop])
     return args + ["/bin/sh", "-ec", RUN]
