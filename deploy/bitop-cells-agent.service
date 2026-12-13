@@ -1,0 +1,20 @@
+[Unit]
+Description=Bitop Cells local compute supervisor (trusted nick pilot)
+After=local-fs.target
+RequiresMountsFor=/home/nick/.local/share/bitop-cells/managed-v1
+
+[Service]
+Type=simple
+User=nick
+WorkingDirectory=/home/nick/.local/share/bitop-cells/managed-v1
+ExecStart=/home/nick/.local/bin/cells-agent serve
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+MemoryMax=256M
+TasksMax=32
+Nice=10
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

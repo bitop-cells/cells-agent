@@ -1,9 +1,42 @@
 # cells-agent
 
-Planned Rust host supervisor. Report allocatable capacity and capabilities,
-accept only authenticated assignments for this host, and reconcile local
-workloads through cells-runtime. Keep interactive coding sessions outside the
-Cell lifecycle.
+Single-operator Rust supervisor for Linux x86-64 KVM. The service owns a
+private Unix socket, not a network listener. The remote CLI invokes
+`cells-agent call` over authenticated SSH. Do not expose this to untrusted
+users: the operator must already have noninteractive sudo for systemd and
+network namespace operations. No new sudoers rules or permanent KVM groups.
 
-First test: reconnect after a simulated outage, inventory existing workloads,
-and reconcile them without double-starting a guest or accepting a stale command.
+## First install on a dedicated pilot host
+
+Review the Ubuntu-specific paths in the unit and installer (currently for
+`nick`). Clone cells-core, cells-runtime, cells-agent, cells-controller and
+cells-cli as siblings. Follow the runtime's pilot prerequisites. From the
+parent directory, run the following as the operator, skipping the first
+step if that host already has v1 pilot assets:
+
+```sh
+bash cells-runtime/pilot/prepare.sh
+bash cells-runtime/managed/prepare.sh
+(cd cells-cli && cargo build --release --locked)
+(cd cells-agent && cargo build --release --locked)
+mkdir -p ~/.local/bin
+install -m 700 cells-cli/target/release/cells-ctl ~/.local/bin/cells-ctl
+bash cells-agent/deploy/install.sh cells-agent/target/release/cells-agent
+systemctl status bitop-cells-agent
+printf '["inspect"]' | ~/.local/bin/cells-agent call
+```
+
+The installer refuses an existing agent or unit. The service starts at boot
+and reconciles persistent manifests every two seconds when idle, and before
+requests. One operation runs at a time per host; a long command may delay
+collection. Each VM has its own transient systemd service bounded by the
+remaining lease. A supervisor restart does not restart the guest. A host
+reboot leaves unexpired disks stopped; expiry also applies to stopped disks.
+
+Drain before maintenance, verify that all owned Cells have been deleted or
+expired, and account for retained snapshots before uninstalling. Do not
+remove the supervisor while active leases need cleanup. For incomplete
+cleanup check `journalctl -u bitop-cells-agent`, the systemd unit and the
+corresponding directory under `~/.local/share/bitop-cells/managed-v1`. Never
+remove records to override a failed teardown. No arbitrary orphan discovery
+or production authorization is implemented.
