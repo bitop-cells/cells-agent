@@ -4,7 +4,7 @@ use cells_core::link;
 use serde_json::{Value, json};
 use std::{
     env,
-    io::{self, Read, Write},
+    io::{self, Write},
     net::Shutdown,
     os::unix::net::UnixStream,
     path::{Path, PathBuf},
@@ -25,9 +25,7 @@ fn call(socket: &Path, args: &[String]) -> io::Result<Value> {
     stream.set_write_timeout(Some(Duration::from_secs(3)))?;
     stream.write_all(&body)?;
     stream.shutdown(Shutdown::Write)?;
-    Ok(serde_json::from_reader(
-        stream.take(link::MAX_FRAME as u64),
-    )?)
+    cells_agent::read_reply(stream)
 }
 
 fn session(dir: &Path, socket: &Path) -> io::Result<()> {

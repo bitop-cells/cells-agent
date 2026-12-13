@@ -94,7 +94,7 @@ fn call() -> io::Result<()> {
     peer.set_read_timeout(Some(Duration::from_secs(90)))?;
     peer.write_all(&body)?;
     peer.shutdown(Shutdown::Write)?;
-    let reply: Value = serde_json::from_reader(peer.take(1024 * 1024))?;
+    let reply: Value = cells_agent::read_reply(peer)?;
     if let Some(value) = reply.get("ok") {
         println!("{value}");
         Ok(())
