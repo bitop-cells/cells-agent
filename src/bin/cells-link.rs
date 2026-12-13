@@ -1,4 +1,5 @@
 //! Outbound-only adapter from one pinned controller to the existing local socket.
+use cells_agent::{MAX_ARGS, MAX_REQUEST};
 use cells_core::link;
 use serde_json::{Value, json};
 use std::{
@@ -16,7 +17,7 @@ fn call(socket: &Path, args: &[String]) -> io::Result<Value> {
         return Ok(json!({"ok":"pong"}));
     }
     let body = serde_json::to_vec(args)?;
-    if body.len() > 98304 || args.len() > 32 {
+    if body.len() > MAX_REQUEST || args.len() > MAX_ARGS {
         return Err(io::Error::other("invalid request"));
     }
     let mut stream = UnixStream::connect(socket)?;
@@ -33,7 +34,7 @@ fn session(dir: &Path, socket: &Path) -> io::Result<()> {
     let mut tls = link::connect(dir)?;
     let mut last = 0;
     loop {
-        let (sequence, args): (u64, Vec<String>) = link::read(&mut tls, 98304)?;
+        let (sequence, args): (u64, Vec<String>) = link::read(&mut tls, MAX_REQUEST)?;
         if sequence != last + 1 {
             return Err(io::Error::other("out of order request"));
         }

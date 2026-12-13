@@ -1,0 +1,3 @@
+disallowed-methods = [
+    { path = "std::net::TcpListener::bind", reason = "This component must not accept inbound TCP connections" },
+]

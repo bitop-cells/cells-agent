@@ -1,5 +1,6 @@
-//! One local, serialized owner. OpenSSH authenticates the operator; the Unix
-//! socket is accessible only to this host account. No TCP listener.
+//! One local, serialized owner. The host account owns the Unix socket.
+//! The outbound cells-link process handles controller authentication.
+use cells_agent::{MAX_ARGS, MAX_REQUEST};
 use serde_json::{Value, json};
 use std::{
     env,
@@ -12,15 +13,17 @@ use std::{
 
 fn receive(reader: impl Read) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    reader.take(98305).read_to_end(&mut bytes)?;
-    if bytes.len() > 98304 {
+    reader
+        .take((MAX_REQUEST + 1) as u64)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > MAX_REQUEST {
         return Err(io::Error::other("input too large"));
     }
     Ok(bytes)
 }
 fn parse(data: &[u8]) -> io::Result<Vec<String>> {
     let args: Vec<String> = serde_json::from_slice(data)?;
-    if args.is_empty() || args.len() > 32 {
+    if args.is_empty() || args.len() > MAX_ARGS {
         return Err(io::Error::other("invalid operation"));
     }
     Ok(args)
