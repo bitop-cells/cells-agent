@@ -1,0 +1,8 @@
+[Unit]
+Description=Shared limit for all ARM64 Cells
+
+[Slice]
+CPUQuota=200%
+MemoryMax=6G
+MemorySwapMax=0
+TasksMax=256

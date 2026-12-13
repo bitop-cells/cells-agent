@@ -1,0 +1,30 @@
+[Unit]
+RequiresMountsFor=/home/cells-worker/.local/share/bitop-cells/managed-v1
+Description=Bitop Cells outbound authenticated link
+After=bitop-cells-agent.service network-online.target tailscaled.service
+Wants=bitop-cells-agent.service network-online.target
+
+[Service]
+InaccessiblePaths=/run/bitop-cells-vm.sock
+User=cells-worker
+ExecStart=/usr/local/libexec/bitop-cells/cells-link
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/cells-worker/.config/bitop-cells/link
+BindReadOnlyPaths=/home/cells-worker/.local/share/bitop-cells/managed-v1
+PrivateDevices=yes
+PrivateTmp=yes
+PrivatePIDs=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+Restart=on-failure
+RestartSec=3
+UMask=0077
+MemoryMax=64M
+TasksMax=8
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

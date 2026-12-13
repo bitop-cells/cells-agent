@@ -1,0 +1,29 @@
+[Unit]
+RequiresMountsFor=/home/cells-worker/.local/share/bitop-cells/managed-v1
+Description=Local ARM64 Cells supervisor
+Requires=bitop-cells-vm.socket
+After=bitop-cells-vm.socket local-fs.target
+
+[Service]
+User=cells-worker
+ExecStart=/usr/local/libexec/bitop-cells/cells-agent serve
+Restart=on-failure
+RestartSec=3
+WorkingDirectory=/home/cells-worker/.local/share/bitop-cells/managed-v1
+NoNewPrivileges=yes
+DevicePolicy=closed
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/cells-worker/.local/share/bitop-cells/managed-v1
+ReadWritePaths=/home/cells-worker/.local/share/bitop-cells/managed-v1
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=256M
+TasksMax=32
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

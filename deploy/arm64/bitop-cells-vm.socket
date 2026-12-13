@@ -1,0 +1,13 @@
+[Unit]
+Description=Private Cells VM control
+
+[Socket]
+ListenStream=/run/bitop-cells-vm.sock
+SocketUser=cells-worker
+SocketMode=0600
+Accept=yes
+MaxConnections=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

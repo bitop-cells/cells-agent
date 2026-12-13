@@ -1,0 +1,13 @@
+[Unit]
+Description=Private capped Cells scratch store
+RequiresMountsFor=/var/lib/bitop-cells-store.ext4
+DefaultDependencies=no
+After=local-fs.target
+Before=umount.target
+Conflicts=umount.target
+
+[Mount]
+What=/var/lib/bitop-cells-store.ext4
+Where=/home/cells-worker/.local/share/bitop-cells/managed-v1
+Type=ext4
+Options=loop,nodev,noexec,nosuid,noatime

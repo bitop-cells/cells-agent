@@ -1,6 +1,6 @@
 # cells-agent
 
-Single-operator Rust supervisor for Linux x86-64 KVM. The service owns a
+Rust supervisor for Linux x86-64 and ARM64 KVM. See [ARM64 setup](deploy/arm64/README.md) for the dedicated offline worker. The following instructions cover the original x86-64 installation. The service owns a
 private Unix socket, not a network listener. The outbound connector uses it
 directly; only the legacy remote CLI invokes `cells-agent call` over SSH. Do not expose this to untrusted
 users: the operator must already have noninteractive sudo for systemd and

@@ -37,7 +37,10 @@ fn base() -> io::Result<PathBuf> {
     Ok(dir)
 }
 
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[cfg(all(
+    target_os = "linux",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
 fn serve() -> io::Result<()> {
     use cells_runtime::managed::dispatch;
     use std::fs;
@@ -110,7 +113,10 @@ fn call() -> io::Result<()> {
 fn main() {
     let args: Vec<_> = env::args().skip(1).collect();
     let result = match args.as_slice() {
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        #[cfg(all(
+            target_os = "linux",
+            any(target_arch = "x86_64", target_arch = "aarch64")
+        ))]
         [op] if op == "serve" => serve(),
         [op] if op == "call" => call(),
         _ => Err(io::Error::other("expected serve or call")),

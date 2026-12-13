@@ -1,0 +1,19 @@
+[Unit]
+Description=Start or stop one isolated ARM64 Cell
+
+[Service]
+Type=exec
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/bitop-cells/vm.py
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/cells-worker/.local/share/bitop-cells/managed-v1
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+RuntimeMaxSec=13
+UMask=0077
