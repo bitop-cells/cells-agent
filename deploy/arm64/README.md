@@ -30,3 +30,5 @@ To retire, drain, confirm an empty store and reconciled ledger, and
 disable the connector before removing the site and pin. Stop the
 agent and socket before unmounting. Keep the store and receipts until
 the operator has approved removal.
+
+For an ARM worker release, run `python3 -B release.py STAGE MANIFEST --agent AGENT_SHA --runtime RUNTIME_SHA --core CORE_SHA --verify-with PUBLIC_KEYS` with independently pinned keys and full Git revisions. STAGE contains the three ARM binaries, installed unit sources, launcher, installer and `boot.sha256`. Check the latter with `sha256sum -c` in the installed boot directory. Never substitute an x86 worker bundle. The controller has a separate release manifest.
