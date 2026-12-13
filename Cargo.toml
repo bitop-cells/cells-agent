@@ -1,10 +1,12 @@
 [package]
 name = "cells-agent"
+default-run = "cells-agent"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
+cells-core = { path = "../cells-core", features = ["link"] }
 serde_json = "1"
 
 [target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]

@@ -6,6 +6,16 @@ private Unix socket, not a network listener. The remote CLI invokes
 users: the operator must already have noninteractive sudo for systemd and
 network namespace operations. No new sudoers rules or permanent KVM groups.
 
+## Outbound controller connection
+
+The additional `cells-link` binary uses the local socket and makes an
+outbound [hybrid TLS connection](https://github.com/bitop-cells/cells-docs/blob/main/CONTROL-PLANE.md).
+It needs a separate on-host key and issued certificates in
+`~/.config/bitop-cells/link`. The example unit in deploy/ assumes the existing
+private Tailscale network. Stopping the link does not stop local supervision.
+Install the connector at /usr/local/libexec/cells-link only after verifying
+the controller identity. Never distribute the CA signing key.
+
 ## First install on a dedicated pilot host
 
 Review the Ubuntu-specific paths in the unit and installer (currently for

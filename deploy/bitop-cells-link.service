@@ -1,0 +1,28 @@
+[Unit]
+Description=Bitop Cells outbound authenticated link
+After=bitop-cells-agent.service network-online.target tailscaled.service
+Wants=bitop-cells-agent.service network-online.target
+
+[Service]
+User=nick
+ExecStart=/usr/local/libexec/cells-link
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/nick/.config/bitop-cells/link
+BindReadOnlyPaths=/home/nick/.local/share/bitop-cells/managed-v1
+PrivateDevices=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=100.64.0.0/10
+Restart=on-failure
+RestartSec=3
+UMask=0077
+MemoryMax=64M
+TasksMax=8
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
