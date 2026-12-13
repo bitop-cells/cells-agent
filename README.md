@@ -1,8 +1,8 @@
 # cells-agent
 
 Single-operator Rust supervisor for Linux x86-64 KVM. The service owns a
-private Unix socket, not a network listener. The remote CLI invokes
-`cells-agent call` over authenticated SSH. Do not expose this to untrusted
+private Unix socket, not a network listener. The outbound connector uses it
+directly; only the legacy remote CLI invokes `cells-agent call` over SSH. Do not expose this to untrusted
 users: the operator must already have noninteractive sudo for systemd and
 network namespace operations. No new sudoers rules or permanent KVM groups.
 
@@ -15,6 +15,9 @@ It needs a separate on-host key and issued certificates in
 private Tailscale network. Stopping the link does not stop local supervision.
 Install the connector at /usr/local/libexec/cells-link only after verifying
 the controller identity. Never distribute the CA signing key.
+For other private routes see [host enrollment](https://github.com/bitop-cells/cells-docs/blob/main/ENROLLMENT.md).
+Use deploy/enroll.sh only for a new host. Restrict its outbound IP allowlist
+to the actual gateway; changing the endpoint file is not a firewall change.
 
 ## First install on a dedicated pilot host
 
@@ -26,7 +29,8 @@ step if that host already has v1 pilot assets:
 
 ```sh
 bash cells-runtime/pilot/prepare.sh
-bash cells-runtime/managed/prepare.sh
+(cd cells-runtime && RUSTFLAGS="-C target-feature=+crt-static" cargo build --locked --release --target x86_64-unknown-linux-gnu --bin cells-guest)
+CELLS_GUEST="$PWD/cells-runtime/target/x86_64-unknown-linux-gnu/release/cells-guest" bash cells-runtime/managed/prepare.sh
 (cd cells-cli && cargo build --release --locked)
 (cd cells-agent && cargo build --release --locked)
 mkdir -p ~/.local/bin
