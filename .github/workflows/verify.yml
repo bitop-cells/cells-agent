@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-runtime
-          ref: 214629bec49ade9bed55b7769fc0f4fc6f0304d4
+          ref: dac0c2d02813cca4086dff84abacc125eead34f5
           ssh-key: ${{ secrets.CELLS_RUNTIME_READ_KEY }}
           path: cells-runtime
           persist-credentials: false
