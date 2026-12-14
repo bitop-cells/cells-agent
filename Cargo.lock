@@ -89,6 +89,7 @@ dependencies = [
  "base64",
  "cells-core",
  "nix 0.30.1",
+ "rustix",
  "serde",
  "serde_json",
  "sha2",
