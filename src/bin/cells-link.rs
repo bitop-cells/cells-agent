@@ -8,9 +8,13 @@ use std::{
     net::Shutdown,
     os::unix::net::UnixStream,
     path::{Path, PathBuf},
+    sync::Arc,
     thread,
     time::{Duration, Instant},
 };
+
+#[path = "cells-link/project.rs"]
+mod project;
 
 fn call(socket: &Path, args: &[String]) -> io::Result<Value> {
     if args.is_empty() {
@@ -28,7 +32,9 @@ fn call(socket: &Path, args: &[String]) -> io::Result<Value> {
     cells_agent::read_reply(stream)
 }
 
-fn session(dir: &Path, socket: &Path) -> io::Result<()> {
+fn session(dir: &Path, socket: &Path, links: &Arc<project::Links>) -> io::Result<()> {
+    // Project grants never outlive the control session that installed them.
+    let _control = links.control();
     let mut tls = link::connect(dir)?;
     let mut last = 0;
     loop {
@@ -43,7 +49,8 @@ fn session(dir: &Path, socket: &Path) -> io::Result<()> {
             );
         }
         last = sequence;
-        let reply = call(socket, &args)
+        let reply = links
+            .job(&args, |args| call(socket, args))
             .unwrap_or_else(|_| json!({"error":"local agent unavailable; outcome unknown"}));
         link::send(&mut tls, &(sequence, reply))?;
     }
@@ -52,10 +59,11 @@ fn main() -> io::Result<()> {
     let home = PathBuf::from(env::var_os("HOME").ok_or_else(|| io::Error::other("missing HOME"))?);
     let dir = home.join(".config/bitop-cells/link");
     let socket = cells_agent::agent_socket(&home.join(".local/share/bitop-cells/managed-v1"));
+    let links = project::Links::new(&dir, &socket);
     let mut delay = 1;
     loop {
         let start = Instant::now();
-        if let Err(error) = session(&dir, &socket) {
+        if let Err(error) = session(&dir, &socket, &links) {
             eprintln!("link closed: {:?}; reconnecting", error.kind())
         }
         if start.elapsed() > Duration::from_secs(20) {

@@ -23,14 +23,14 @@ jobs:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-core
-          ref: 7cd4a52ce1cbe3a73fcf6a8181cc0f5cc81c251b
+          ref: 71b6e3064f11d27973e0edf09511cc9d7c139cc3
           ssh-key: ${{ secrets.CELLS_CORE_READ_KEY }}
           path: cells-core
           persist-credentials: false
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-runtime
-          ref: 69d366835dfd2a88aab28822770ef44f5f86113e
+          ref: 3415c65ea508a0304eae348b90edb8a00761f6b9
           ssh-key: ${{ secrets.CELLS_RUNTIME_READ_KEY }}
           path: cells-runtime
           persist-credentials: false

@@ -19,6 +19,17 @@ For other private routes see [host enrollment](https://github.com/bitop-cells/ce
 Use deploy/enroll.sh only for a new host. Restrict its outbound IP allowlist
 to the actual gateway; changing the endpoint file is not a firewall change.
 
+## Two-worker project connections
+
+An approved split grant uses the existing link identity and gateway address.
+The connector checks the local worker alias in `project.enabled`, the grant
+expiry and the supervisor acknowledgement before it opens a data channel.
+It supports at most three concurrent bridges per worker. The controller
+terminates TLS on both legs and can read the application traffic.
+Disconnecting either control session ends the streams. A reconnect requires
+a fresh grant. Before reverting the connector, withdraw grants, delete
+project Cells and remove the worker opt-in marker.
+
 ## First install on a dedicated pilot host
 
 Review the Ubuntu-specific paths in the unit and installer (currently for
