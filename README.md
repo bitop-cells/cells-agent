@@ -26,6 +26,16 @@ in cells-runtime. The Linux guest helper needs the same feature. The
 standard installation leaves both off. The connector uses its existing
 authenticated link and never starts an HTTP listener or browser.
 
+## Browser access in the isolated lab
+
+The optional `member` feature enables the matching managed dispatch in
+cells-runtime. The guest helper needs the same feature. The connector
+continues to carry fixed requests over the existing authenticated link.
+The [lab](https://github.com/bitop-cells/cells-web#verify-browser-access)
+uses an offline Ubuntu guest and disposable identities. There is no
+listener for browser connections on the worker. Keep the feature off on
+installed workers.
+
 ## Two-worker project connections
 
 An approved split grant uses the existing link identity and gateway address.
