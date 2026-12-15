@@ -1,0 +1,29 @@
+[Unit]
+Description=Bitop Cells outbound worker link for %i
+After=bitop-cells-agent@%i.service network-online.target
+Wants=bitop-cells-agent@%i.service network-online.target
+
+[Service]
+User=%i
+Environment=HOME=/home/%i
+ExecStart=/usr/local/libexec/cells-link
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/%i/.config/bitop-cells/link
+BindReadOnlyPaths=/home/%i/.local/share/bitop-cells/managed-v1
+PrivateDevices=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+# Add only the gateway address to IPAddressAllow in an instance drop-in.
+IPAddressDeny=any
+Restart=on-failure
+RestartSec=3
+UMask=0077
+LimitCORE=0
+MemoryMax=64M
+TasksMax=8
+
+[Install]
+WantedBy=multi-user.target

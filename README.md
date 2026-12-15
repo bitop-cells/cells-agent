@@ -1,5 +1,10 @@
 # cells-agent
 
+For a new Linux worker, follow [Register a worker](https://docs.cells.bitop.dev/docs/operators/hosts).
+The templates in `deploy/self-host/` use the selected operator's home under
+`/home`. The outbound link requires a gateway IP allowlist. Leave the
+older fleet-specific installer and service files out of a new deployment.
+
 Rust supervisor for Linux x86-64 and ARM64 KVM. See [ARM64 setup](deploy/arm64/README.md) for the dedicated offline worker. The following instructions cover the original x86-64 installation. The service owns a
 private Unix socket, not a network listener. The outbound connector uses it
 directly; only the legacy remote CLI invokes `cells-agent call` over SSH. Do not expose this to untrusted
