@@ -6,6 +6,7 @@ edition = "2024"
 publish = false
 
 [features]
+three-cpu = ["cells-runtime/three-cpu"]
 insights = ["dep:rustix", "cells-runtime/insights"]
 member = ["cells-runtime/member"]
 previews = ["cells-runtime/previews"]

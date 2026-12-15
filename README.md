@@ -65,6 +65,54 @@ Disconnecting either control session ends the streams. A reconnect requires
 a fresh grant. Before reverting the connector, withdraw grants, delete
 project Cells and remove the worker opt-in marker.
 
+## Dedicated three-CPU worker
+
+For a disposable AMD64 application lab, a separate build can host
+three nano Cells on one worker. The default worker still has a two-vCPU
+pool. Use a fresh, dedicated Ubuntu 24.04 worker with cgroup v2 and
+CPUs 0–2 online. Keep the normal disk and host memory reserves.
+All managed VMs share this pool. The sample needs three free runner
+slots and separate [project approval](https://docs.cells.bitop.dev/docs/operators/deployment#upgrade-a-private-project-worker).
+The build does not change either permission.
+
+Follow [Register a worker](https://docs.cells.bitop.dev/docs/operators/hosts)
+on an empty host. In the agent build step use
+`cargo build --release --locked --bins --features three-cpu` from
+`cells-agent`. Before enabling the supervisor for the first time,
+install the supplied slice and dependency from that directory.
+
+```bash
+set -euo pipefail
+unit="bitop-cells-agent@$(id -un).service"
+units=/etc/systemd/system
+test ! -e "$units/cellsproject.slice"
+test ! -e "$units/$unit.d/three-cpu.conf"
+sudo install -m 0644 deploy/self-host/cellsproject.slice "$units/"
+sudo install -d -m 0755 "$units/$unit.d"
+sudo install -m 0644 deploy/self-host/three-cpu.conf "$units/$unit.d/"
+sudo systemctl daemon-reload
+sudo systemd-analyze verify cellsproject.slice "$unit"
+```
+
+Start the supervisor as in the worker guide. Before enrolling the
+link, check `systemctl is-active cellsproject.slice` and run
+`printf '["inspect"]' | /usr/local/libexec/cells-agent call`. Require
+`pool.vcpu` and `available.vcpu` of 3, `accepting` true and the expected
+project host after approval. Limits are checked on inspection, admission
+and again before the transient VM unit starts. A missing or changed
+slice blocks admission. A refusal during boot can leave a stopped disk
+and an advanced generation. Inspect the original allocation and use its
+current reference for cleanup. The supervisor can still reconcile expiry.
+The [runtime guide](https://github.com/bitop-cells/cells-runtime#dedicated-amd64-pool-in-a-disposable-lab)
+lists the exact limits.
+
+Keep this setting stable. To revert, drain the worker, withdraw any
+grants, verify deletion and stop both services. Restore the standard
+supervisor, remove only this lab's drop-in and empty slice, reload
+systemd and verify the normal pool before admitting new work. The
+offline checks cover the templates, kernel limits and admission logic.
+Three simultaneous KVM boots still need validation on suitable hardware.
+
 ## First install on a dedicated pilot host
 
 Review the Ubuntu-specific paths in the unit and installer (currently for

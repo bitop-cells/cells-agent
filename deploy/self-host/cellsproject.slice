@@ -1,0 +1,10 @@
+[Unit]
+Description=Dedicated three-CPU worker pool for managed AMD64 Cells
+
+[Slice]
+AllowedCPUs=0-2
+CPUQuota=300%
+CPUQuotaPeriodSec=100ms
+MemoryMax=6G
+MemorySwapMax=0
+TasksMax=256

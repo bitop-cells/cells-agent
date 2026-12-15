@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-runtime
-          ref: 9065e0dd5d1f1ceaaca86910cdab2088bc4f4567
+          ref: 5b1074875d4772911107263a8b046b2c79aad52d
           path: cells-runtime
           persist-credentials: false
       - name: Use the verified Rust toolchain
