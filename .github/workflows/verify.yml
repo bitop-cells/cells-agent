@@ -14,13 +14,13 @@ jobs:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-core
-          ref: 633e3d37d43ae94bf264bb448d3ed5b369cb9ef1
+          ref: 4550752a0ebaab1854d332730dea4845795796a2
           path: cells-core
           persist-credentials: false
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
           repository: bitop-cells/cells-runtime
-          ref: 9690d9ecdcdd5491b6789b9042fe05c91508ff68
+          ref: d1c80d15d318fb90d349b5e6dfc61d8687e85b17
           path: cells-runtime
           persist-credentials: false
       - name: Use the verified Rust toolchain
