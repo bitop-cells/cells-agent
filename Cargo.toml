@@ -5,6 +5,9 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+previews = ["cells-runtime/previews"]
+
 [dependencies]
 cells-core = { path = "../cells-core", features = ["link"] }
 serde_json = "1"

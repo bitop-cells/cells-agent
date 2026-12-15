@@ -19,6 +19,13 @@ For other private routes see [host enrollment](https://github.com/bitop-cells/ce
 Use deploy/enroll.sh only for a new host. Restrict its outbound IP allowlist
 to the actual gateway; changing the endpoint file is not a firewall change.
 
+## Application snapshots in the isolated lab
+
+The optional `previews` feature selects the matching managed supervisor
+in cells-runtime. The Linux guest helper needs the same feature. The
+standard installation leaves both off. The connector uses its existing
+authenticated link and never starts an HTTP listener or browser.
+
 ## Two-worker project connections
 
 An approved split grant uses the existing link identity and gateway address.
