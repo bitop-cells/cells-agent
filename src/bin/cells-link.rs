@@ -13,16 +13,31 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[cfg(feature = "insights")]
+#[path = "cells-link/insights.rs"]
+mod insights;
+#[cfg(all(test, feature = "insights"))]
+#[path = "cells-link/insights_tests.rs"]
+mod insights_tests;
 #[path = "cells-link/project.rs"]
 mod project;
 
 fn call(socket: &Path, args: &[String]) -> io::Result<Value> {
     if args.is_empty() {
+        // Existing controllers read only "ok". New ones require the
+        // capability on the authenticated hello before asking for samples.
+        #[cfg(feature = "insights")]
+        return Ok(json!({"ok":"pong","stats":"bounded-v1"}));
+        #[cfg(not(feature = "insights"))]
         return Ok(json!({"ok":"pong"}));
     }
     let body = serde_json::to_vec(args)?;
     if body.len() > MAX_REQUEST || args.len() > MAX_ARGS {
         return Err(io::Error::other("invalid request"));
+    }
+    #[cfg(feature = "insights")]
+    if insights::sample(args) {
+        return insights::read(socket, &body);
     }
     let mut stream = UnixStream::connect(socket)?;
     stream.set_read_timeout(Some(Duration::from_secs(90)))?;

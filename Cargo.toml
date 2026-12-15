@@ -6,11 +6,13 @@ edition = "2024"
 publish = false
 
 [features]
+insights = ["dep:rustix", "cells-runtime/insights"]
 member = ["cells-runtime/member"]
 previews = ["cells-runtime/previews"]
 
 [dependencies]
 cells-core = { path = "../cells-core", features = ["link"] }
+rustix = { version = "1.1.6", optional = true, features = ["event", "net"] }
 serde_json = "1"
 
 [target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))'.dependencies]

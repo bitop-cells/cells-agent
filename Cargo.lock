@@ -69,6 +69,7 @@ version = "0.1.0"
 dependencies = [
  "cells-core",
  "cells-runtime",
+ "rustix",
  "serde_json",
  "tempfile",
 ]

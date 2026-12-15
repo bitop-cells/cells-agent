@@ -24,6 +24,19 @@ For other private routes see [host enrollment](https://github.com/bitop-cells/ce
 Use deploy/enroll.sh only for a new host. Restrict its outbound IP allowlist
 to the actual gateway; changing the endpoint file is not a firewall change.
 
+### Resource measurements in the disposable stack
+
+Only the [activity test](https://github.com/bitop-cells/cells-web#verify-cell-activity)
+uses the optional `insights` feature. Build both the supervisor and link
+with it for that test. The link advertises `bounded-v1` on its authenticated
+connection. A controller that sees an older link skips these measurements.
+
+An activity read asks for one exact Cell and generation. It gets a fresh
+local socket with a 1.2-second deadline. A late reply cannot be mistaken
+for the result of a subsequent stop. The link never repeats the request.
+This leaves ordinary operator `stats` calls and the standard installation
+unchanged.
+
 ## Application snapshots in the isolated lab
 
 The optional `previews` feature selects the matching managed supervisor
